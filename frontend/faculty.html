@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Faculty Dashboard — ATD Platform</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+</head>
+<body>
+<div class="dash-wrap">
+  <aside class="sidebar">
+    <div class="sb-brand"><div class="bicon">🛡️</div><h4>ATD Platform</h4><p>Faculty Portal</p></div>
+    <div class="sb-user"><div class="sb-uname" id="sb-name">—</div><span class="sb-role" id="sb-role">Faculty</span></div>
+    <nav class="sb-nav">
+      <div class="sb-label">Navigation</div>
+      <a href="#" class="active" onclick="show('profile',this)"><i class="fas fa-id-card"></i>My Profile</a>
+      <a href="#" onclick="show('students',this)"><i class="fas fa-users"></i>My Students</a>
+      <a href="#" onclick="show('requests',this)"><i class="fas fa-edit"></i>Edit Requests</a>
+      <a href="#" onclick="show('ann',this)"><i class="fas fa-bullhorn"></i>Announcements</a>
+    </nav>
+    <div class="sb-foot"><button class="btn-logout" onclick="Auth.logout()"><i class="fas fa-sign-out-alt"></i>Sign Out</button></div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <h2 id="page-title">My Profile</h2>
+      <div class="topbar-r" id="topbar-act"></div>
+    </div>
+
+    <!-- Profile -->
+    <div id="sec-profile" class="pg">
+      <div id="fp-spin" class="spin-wrap"><div class="spinner"></div></div>
+      <div id="fp-cont" style="display:none;">
+        <div class="grid-2-fixed">
+          <div class="prof-card">
+            <div class="prof-head">
+              <div class="prof-avatar"><i class="fas fa-chalkboard-teacher"></i></div>
+              <h4 id="fp-name">—</h4><p id="fp-dept">—</p>
+            </div>
+            <div class="prof-body">
+              <div class="info-row"><i class="fas fa-envelope"></i><div><div class="info-label">Email</div><div class="info-value" id="fp-email">—</div></div></div>
+              <div class="info-row"><i class="fas fa-phone"></i><div><div class="info-label">Phone</div><div class="info-value" id="fp-phone">—</div></div></div>
+            </div>
+          </div>
+          <div>
+            <div class="stats-row" style="margin-bottom:20px;">
+              <div class="stat-card"><div class="stat-ico ico-blue"><i class="fas fa-users"></i></div><div class="stat-info"><h3 id="st-cnt">0</h3><p>Advisees</p></div></div>
+              <div class="stat-card"><div class="stat-ico ico-orange"><i class="fas fa-clock"></i></div><div class="stat-info"><h3 id="pnd-cnt">0</h3><p>Pending Requests</p></div></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h5><i class="fas fa-info-circle" style="color:var(--accent);margin-right:8px;"></i>Faculty Guidelines</h5></div>
+              <div class="card-body">
+                <div class="alert alert-info"><i class="fas fa-shield-alt"></i>All student edits require admin approval. Submit a request and it will be reviewed before any data changes.</div>
+                <p style="font-size:13.5px;color:var(--muted);line-height:1.75;">Every approved change is permanently recorded in the tamper detection audit log with your name, timestamp, and the admin who approved it.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Students -->
+    <div id="sec-students" class="pg" style="display:none;">
+      <div class="card">
+        <div class="card-head">
+          <h5><i class="fas fa-users" style="color:var(--accent);margin-right:8px;"></i>My Advisees</h5>
+          <input type="text" id="stu-search" class="fc" placeholder="Search…" style="width:200px;" oninput="filterStu()"/>
+        </div>
+        <div id="stu-spin" class="spin-wrap"><div class="spinner"></div></div>
+        <div class="tbl-wrap">
+          <table><thead><tr><th>Name</th><th>Register No.</th><th>Department</th><th>Email</th><th>CGPA</th><th>Action</th></tr></thead>
+          <tbody id="stu-body"></tbody></table>
+        </div>
+        <div id="stu-empty" class="empty" style="display:none;"><i class="fas fa-users"></i><p>No students assigned.</p></div>
+      </div>
+    </div>
+
+    <!-- My Requests -->
+    <div id="sec-requests" class="pg" style="display:none;">
+      <div class="card">
+        <div class="card-head"><h5><i class="fas fa-edit" style="color:var(--accent);margin-right:8px;"></i>My Edit Requests</h5></div>
+        <div id="req-spin" class="spin-wrap"><div class="spinner"></div></div>
+        <div class="tbl-wrap">
+          <table><thead><tr><th>Student</th><th>Register No.</th><th>Field</th><th>Old Value</th><th>New Value</th><th>Submitted</th><th>Status</th></tr></thead>
+          <tbody id="req-body"></tbody></table>
+        </div>
+        <div id="req-empty" class="empty" style="display:none;"><i class="fas fa-edit"></i><p>No requests submitted yet.</p></div>
+      </div>
+    </div>
+
+    <!-- Announcements -->
+    <div id="sec-ann" class="pg" style="display:none;">
+      <div id="ann-spin" class="spin-wrap"><div class="spinner"></div></div>
+      <div id="ann-list"></div>
+      <div id="ann-empty" class="empty" style="display:none;"><i class="fas fa-bullhorn"></i><p>No announcements yet.</p></div>
+    </div>
+  </main>
+</div>
+
+<!-- Edit Request Modal -->
+<div class="modal-ov" id="edit-modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h5><i class="fas fa-edit" style="color:var(--accent);margin-right:8px;"></i>Request Student Edit</h5>
+      <button class="modal-close" onclick="Modal.close('edit-modal')">×</button>
+    </div>
+    <div class="alert alert-warn"><i class="fas fa-exclamation-triangle"></i>This creates a request — changes won't apply until admin approves.</div>
+    <div id="edit-stu-info" style="padding:11px;background:#f3f8fc;border-radius:8px;font-size:13px;margin-bottom:14px;"></div>
+    <div class="mb14">
+      <label class="fl">Field to Edit</label>
+      <select id="edit-field" class="fc" onchange="prefill()">
+        <option value="">— Select Field —</option>
+        <option value="name">Name</option>
+        <option value="department">Department</option>
+        <option value="email">Email</option>
+        <option value="phone">Phone</option>
+        <option value="cgpa">CGPA</option>
+        <option value="year">Year</option>
+        <option value="section">Section</option>
+        <option value="registerNumber">Register Number</option>
+      </select>
+    </div>
+    <div class="mb14">
+      <label class="fl">Current Value</label>
+      <input id="edit-old" class="fc" readonly style="background:#f3f8fc;"/>
+    </div>
+    <div class="mb20">
+      <label class="fl">New Value</label>
+      <input id="edit-new" class="fc" placeholder="Enter new value"/>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-primary" onclick="submitReq()"><i class="fas fa-paper-plane"></i>Submit Request</button>
+      <button class="btn btn-outline" onclick="Modal.close('edit-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Create Announcement Modal -->
+<div class="modal-ov" id="ann-modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h5><i class="fas fa-bullhorn" style="color:var(--accent);margin-right:8px;"></i>Create Announcement</h5>
+      <button class="modal-close" onclick="Modal.close('ann-modal')">×</button>
+    </div>
+    <div class="mb14"><label class="fl">Title</label><input id="ann-title" class="fc" placeholder="Announcement title"/></div>
+    <div class="mb20"><label class="fl">Message</label><textarea id="ann-msg" class="fc" rows="5" placeholder="Write your announcement…"></textarea></div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-primary" onclick="postAnn()"><i class="fas fa-paper-plane"></i>Post</button>
+      <button class="btn btn-outline" onclick="Modal.close('ann-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/utils.js"></script>
+<script>
+if (!Auth.requireAuth('faculty')) {}
+fillSidebarUser();
+
+let allStu = [], curStu = null;
+
+async function loadProfile() {
+  const [fp, sp, rp] = await Promise.all([API.get('/faculty/profile'), API.get('/faculty/my-students'), API.get('/edit-requests/my-requests')]);
+  document.getElementById('fp-spin').style.display = 'none';
+  document.getElementById('fp-cont').style.display = 'block';
+  if (fp.success) {
+    const f = fp.faculty;
+    document.getElementById('fp-name').textContent  = f.name;
+    document.getElementById('fp-dept').textContent  = f.department;
+    document.getElementById('fp-email').textContent = f.email;
+    document.getElementById('fp-phone').textContent = f.phone || '—';
+  }
+  if (sp.success) document.getElementById('st-cnt').textContent  = sp.students.length;
+  if (rp.success) document.getElementById('pnd-cnt').textContent = rp.requests.filter(r=>r.status==='pending').length;
+}
+
+async function loadStudents() {
+  document.getElementById('stu-spin').style.display = 'flex';
+  document.getElementById('stu-empty').style.display = 'none';
+  const data = await API.get('/faculty/my-students');
+  document.getElementById('stu-spin').style.display = 'none';
+  if (!data.success) { Toast.error('Failed.'); return; }
+  allStu = data.students;
+  renderStu(allStu);
+}
+
+function renderStu(list) {
+  if (!list.length) { document.getElementById('stu-empty').style.display = 'block'; return; }
+  document.getElementById('stu-body').innerHTML = list.map(s => `
+    <tr>
+      <td><strong>${s.name}</strong></td>
+      <td>${s.registerNumber}</td>
+      <td>${s.department}</td>
+      <td>${s.email}</td>
+      <td><strong>${s.cgpa ?? '—'}</strong></td>
+      <td><button class="btn btn-warn btn-xs" onclick="openEdit('${s._id}')"><i class="fas fa-edit"></i>Request Edit</button></td>
+    </tr>
+  `).join('');
+}
+
+function filterStu() {
+  const q = document.getElementById('stu-search').value.toLowerCase();
+  renderStu(allStu.filter(s => s.name.toLowerCase().includes(q) || s.registerNumber.toLowerCase().includes(q)));
+}
+
+function openEdit(id) {
+  curStu = allStu.find(s => s._id === id);
+  if (!curStu) return;
+  document.getElementById('edit-stu-info').innerHTML = `<strong>${curStu.name}</strong> &nbsp;·&nbsp; ${curStu.registerNumber} &nbsp;·&nbsp; ${curStu.department}`;
+  document.getElementById('edit-field').value = '';
+  document.getElementById('edit-old').value   = '';
+  document.getElementById('edit-new').value   = '';
+  Modal.open('edit-modal');
+}
+
+function prefill() {
+  const f = document.getElementById('edit-field').value;
+  document.getElementById('edit-old').value = f && curStu ? (curStu[f] ?? '') : '';
+  document.getElementById('edit-new').value = '';
+}
+
+async function submitReq() {
+  const field = document.getElementById('edit-field').value;
+  const oldV  = document.getElementById('edit-old').value;
+  const newV  = document.getElementById('edit-new').value.trim();
+  if (!field || !newV) { Toast.error('Select a field and enter a new value.'); return; }
+  if (oldV === newV)   { Toast.error('New value must differ.'); return; }
+  const data = await API.post('/edit-requests', { studentId: curStu._id, changedField: field, oldValue: oldV, newValue: newV });
+  if (data.success) { Toast.success('Request submitted! Awaiting admin approval.'); Modal.close('edit-modal'); loadProfile(); }
+  else Toast.error(data.message || 'Failed to submit request.');
+}
+
+async function loadRequests() {
+  document.getElementById('req-spin').style.display = 'flex';
+  document.getElementById('req-empty').style.display = 'none';
+  const data = await API.get('/edit-requests/my-requests');
+  document.getElementById('req-spin').style.display = 'none';
+  if (!data.success) { Toast.error('Failed.'); return; }
+  const list = data.requests;
+  if (!list.length) { document.getElementById('req-empty').style.display = 'block'; return; }
+  document.getElementById('req-body').innerHTML = list.map(r => `
+    <tr>
+      <td><strong>${r.studentId?.name || '—'}</strong></td>
+      <td>${r.studentId?.registerNumber || '—'}</td>
+      <td><code>${r.changedField}</code></td>
+      <td style="color:var(--accent);">${r.oldValue || '—'}</td>
+      <td style="color:var(--success);font-weight:700;">${r.newValue}</td>
+      <td style="font-size:12px;">${fmtDate(r.editTime)}</td>
+      <td><span class="badge b-${r.status}">${r.status.charAt(0).toUpperCase()+r.status.slice(1)}</span></td>
+    </tr>
+  `).join('');
+}
+
+async function loadAnn() {
+  document.getElementById('ann-spin').style.display = 'flex';
+  const data = await API.get('/announcements');
+  document.getElementById('ann-spin').style.display = 'none';
+  if (!data.success) { Toast.error('Failed.'); return; }
+  const list = data.announcements;
+  if (!list.length) { document.getElementById('ann-empty').style.display = 'block'; return; }
+  document.getElementById('ann-list').innerHTML = list.map(a => `
+    <div class="ann-card">
+      <h5>${a.title}</h5>
+      <p>${a.message}</p>
+      <div class="ann-meta">
+        <span><i class="fas fa-user"></i> ${a.creatorName}</span>
+        <span><i class="fas fa-clock"></i> ${fmtDate(a.createdTime)}</span>
+      </div>
+      <div class="ann-actions">
+        <button class="btn btn-primary btn-sm" onclick="dlPDF('${a._id}')"><i class="fas fa-download"></i>Download PDF</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function postAnn() {
+  const title   = document.getElementById('ann-title').value.trim();
+  const message = document.getElementById('ann-msg').value.trim();
+  if (!title || !message) { Toast.error('Title and message required.'); return; }
+  const data = await API.post('/announcements', { title, message });
+  if (data.success) { Toast.success('Announcement posted!'); Modal.close('ann-modal'); loadAnn(); }
+  else Toast.error(data.message || 'Failed.');
+}
+
+const titles = { profile:'My Profile', students:'My Students', requests:'Edit Requests', ann:'Announcements' };
+function show(name, el) {
+  activateNav(el);
+  ['profile','students','requests','ann'].forEach(s => {
+    document.getElementById(`sec-${s}`).style.display = s === name ? 'block' : 'none';
+  });
+  document.getElementById('page-title').textContent = titles[name] || name;
+  document.getElementById('topbar-act').innerHTML = name === 'ann'
+    ? `<button class="btn btn-primary btn-sm" onclick="Modal.open('ann-modal')"><i class="fas fa-plus"></i>New Announcement</button>` : '';
+  if (name === 'students') loadStudents();
+  else if (name === 'requests') loadRequests();
+  else if (name === 'ann') loadAnn();
+}
+
+loadProfile();
+</script>
+</body>
+</html>

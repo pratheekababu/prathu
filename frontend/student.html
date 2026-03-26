@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Dashboard — ATD Platform</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+</head>
+<body>
+<div class="dash-wrap">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <div class="bicon">🛡️</div>
+      <h4>ATD Platform</h4>
+      <p>Student Portal</p>
+    </div>
+    <div class="sb-user">
+      <div class="sb-uname" id="sb-name">—</div>
+      <span class="sb-role" id="sb-role">Student</span>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-label">Navigation</div>
+      <a href="#" class="active" onclick="show('profile',this)"><i class="fas fa-id-card"></i>My Profile</a>
+      <a href="#" onclick="show('ann',this)"><i class="fas fa-bullhorn"></i>Announcements</a>
+    </nav>
+    <div class="sb-foot">
+      <button class="btn-logout" onclick="Auth.logout()"><i class="fas fa-sign-out-alt"></i>Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="topbar">
+      <h2 id="page-title">My Profile</h2>
+      <div class="topbar-r"><span style="font-size:13px;color:var(--muted);">Student Portal · Read Only</span></div>
+    </div>
+
+    <!-- Profile section -->
+    <div id="sec-profile" class="pg">
+      <div id="p-spin" class="spin-wrap"><div class="spinner"></div></div>
+      <div id="p-content" style="display:none;">
+        <div class="grid-2-fixed">
+          <!-- Profile card -->
+          <div class="prof-card">
+            <div class="prof-head">
+              <div class="prof-avatar"><i class="fas fa-user-graduate"></i></div>
+              <h4 id="pf-name">—</h4>
+              <p id="pf-reg">—</p>
+            </div>
+            <div class="prof-body">
+              <div class="info-row"><i class="fas fa-building"></i><div><div class="info-label">Department</div><div class="info-value" id="pf-dept">—</div></div></div>
+              <div class="info-row"><i class="fas fa-envelope"></i><div><div class="info-label">Email</div><div class="info-value" id="pf-email">—</div></div></div>
+              <div class="info-row"><i class="fas fa-phone"></i><div><div class="info-label">Phone</div><div class="info-value" id="pf-phone">—</div></div></div>
+              <div class="info-row"><i class="fas fa-chalkboard-teacher"></i><div><div class="info-label">Faculty Advisor</div><div class="info-value" id="pf-adv">—</div></div></div>
+              <div class="info-row"><i class="fas fa-calendar-alt"></i><div><div class="info-label">Year</div><div class="info-value" id="pf-year">—</div></div></div>
+              <div class="info-row"><i class="fas fa-door-open"></i><div><div class="info-label">Section</div><div class="info-value" id="pf-sec">—</div></div></div>
+            </div>
+          </div>
+          <!-- Right -->
+          <div>
+            <div class="stats-row">
+              <div class="stat-card"><div class="stat-ico ico-blue"><i class="fas fa-star"></i></div><div class="stat-info"><h3 id="sc-cgpa">—</h3><p>CGPA</p></div></div>
+              <div class="stat-card"><div class="stat-ico ico-green"><i class="fas fa-calendar-alt"></i></div><div class="stat-info"><h3 id="sc-yr">—</h3><p>Year</p></div></div>
+              <div class="stat-card"><div class="stat-ico ico-navy"><i class="fas fa-users"></i></div><div class="stat-info"><h3 id="sc-sec">—</h3><p>Section</p></div></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h5><i class="fas fa-lock" style="color:var(--accent);margin-right:8px;"></i>Read-Only Access</h5></div>
+              <div class="card-body">
+                <div class="alert alert-info"><i class="fas fa-info-circle"></i>Your data is protected. Contact your Faculty Advisor if you notice any incorrect information.</div>
+                <p style="font-size:13.5px;color:var(--muted);line-height:1.75;">All changes go through a faculty request → admin approval workflow before being applied. Every change is permanently logged in the tamper detection system.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Announcements section -->
+    <div id="sec-ann" class="pg" style="display:none;">
+      <div id="a-spin" class="spin-wrap"><div class="spinner"></div></div>
+      <div id="a-content" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+          <h4 style="font-family:'Syne',sans-serif;font-size:15px;color:var(--primary);">All Announcements</h4>
+          <span style="font-size:13px;color:var(--muted);" id="ann-count"></span>
+        </div>
+        <div id="ann-list"></div>
+        <div id="ann-empty" class="empty" style="display:none;"><i class="fas fa-bullhorn"></i><p>No announcements yet.</p></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/utils.js"></script>
+<script>
+if (!Auth.requireAuth('student')) {}
+fillSidebarUser();
+
+async function loadProfile() {
+  const data = await API.get('/students/profile');
+  document.getElementById('p-spin').style.display = 'none';
+  document.getElementById('p-content').style.display = 'block';
+  if (!data.success) { Toast.error('Failed to load profile.'); return; }
+  const s = data.student;
+  document.getElementById('pf-name').textContent  = s.name;
+  document.getElementById('pf-reg').textContent   = s.registerNumber;
+  document.getElementById('pf-dept').textContent  = s.department;
+  document.getElementById('pf-email').textContent = s.email;
+  document.getElementById('pf-phone').textContent = s.phone || '—';
+  document.getElementById('pf-adv').textContent   = s.facultyAdvisor?.name || '—';
+  document.getElementById('pf-year').textContent  = s.year ? `Year ${s.year}` : '—';
+  document.getElementById('pf-sec').textContent   = s.section ? `Section ${s.section}` : '—';
+  document.getElementById('sc-cgpa').textContent  = s.cgpa ?? '—';
+  document.getElementById('sc-yr').textContent    = s.year ?? '—';
+  document.getElementById('sc-sec').textContent   = s.section ?? '—';
+}
+
+async function loadAnn() {
+  document.getElementById('a-spin').style.display = 'flex';
+  document.getElementById('a-content').style.display = 'none';
+  const data = await API.get('/announcements');
+  document.getElementById('a-spin').style.display = 'none';
+  document.getElementById('a-content').style.display = 'block';
+  if (!data.success) { Toast.error('Failed to load announcements.'); return; }
+  const list = data.announcements;
+  document.getElementById('ann-count').textContent = `${list.length} announcement${list.length !== 1 ? 's' : ''}`;
+  if (!list.length) { document.getElementById('ann-empty').style.display = 'block'; return; }
+  document.getElementById('ann-list').innerHTML = list.map(a => `
+    <div class="ann-card">
+      <h5><i class="fas fa-bullhorn" style="color:var(--accent);margin-right:8px;"></i>${a.title}</h5>
+      <p>${a.message}</p>
+      <div class="ann-meta">
+        <span><i class="fas fa-user"></i> ${a.creatorName} <span class="badge b-${a.creatorRole}">${a.creatorRole}</span></span>
+        <span><i class="fas fa-clock"></i> ${fmtDate(a.createdTime)}</span>
+      </div>
+      <div class="ann-actions">
+        <button class="btn btn-primary btn-sm" onclick="dlPDF('${a._id}')"><i class="fas fa-download"></i>Download PDF</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+const titles = { profile: 'My Profile', ann: 'Announcements' };
+function show(name, el) {
+  activateNav(el);
+  document.getElementById('sec-profile').style.display = 'none';
+  document.getElementById('sec-ann').style.display     = 'none';
+  document.getElementById(`sec-${name}`).style.display = 'block';
+  document.getElementById('page-title').textContent = titles[name] || name;
+  if (name === 'ann') loadAnn();
+}
+
+loadProfile();
+</script>
+</body>
+</html>

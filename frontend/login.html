@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login — ATD Platform</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+</head>
+<body>
+<div class="login-wrap">
+
+  <!-- Left branding panel -->
+  <div class="login-panel">
+    <div class="lp-inner">
+      <div class="lp-icon">🛡️</div>
+      <h1 class="lp-title">Academic Data Tamper Detection Platform</h1>
+      <p class="lp-sub">A transparent, secure system to monitor and control all academic data changes with complete audit trails.</p>
+      <div class="lp-features">
+        <div class="lp-feat"><div class="lp-dot"></div>Role-based access — Student, Faculty & Admin</div>
+        <div class="lp-feat"><div class="lp-dot"></div>Faculty edit requests with admin approval flow</div>
+        <div class="lp-feat"><div class="lp-dot"></div>Immutable tamper detection audit logs</div>
+        <div class="lp-feat"><div class="lp-dot"></div>Announcements with PDF download</div>
+        <div class="lp-feat"><div class="lp-dot"></div>JWT-secured MongoDB backend</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right form panel -->
+  <div class="login-form-side">
+    <div class="login-box">
+      <h2>Welcome Back</h2>
+      <p>Sign in to access your dashboard</p>
+
+      <div id="login-alert" style="display:none;"></div>
+
+      <div class="mb14">
+        <label class="fl">Email Address</label>
+        <input id="email" type="email" class="fc" placeholder="you@college.edu" autocomplete="email"/>
+      </div>
+      <div class="mb20">
+        <label class="fl">Password</label>
+        <div class="pw-wrap">
+          <input id="password" type="password" class="fc" placeholder="Enter password" style="padding-right:42px;" autocomplete="current-password"/>
+          <button class="pw-eye" onclick="togglePw()" type="button"><i class="fas fa-eye" id="eye-ico"></i></button>
+        </div>
+      </div>
+
+      <button class="btn-login" id="login-btn" onclick="doLogin()">
+        <span id="btn-txt">Sign In</span>
+      </button>
+
+      <!-- Demo credentials -->
+      <div class="demo-box">
+        <h6>Demo Credentials</h6>
+        <div class="demo-row">
+          <span class="rbadge">Admin</span>
+          <span>admin@college.edu</span>
+          <span>admin123</span>
+          <button class="btn btn-outline btn-xs" onclick="fill('admin@college.edu','admin123')">Use</button>
+        </div>
+        <div class="demo-row">
+          <span class="rbadge fac">Faculty</span>
+          <span>ramesh@college.edu</span>
+          <span>faculty123</span>
+          <button class="btn btn-outline btn-xs" onclick="fill('ramesh@college.edu','faculty123')">Use</button>
+        </div>
+        <div class="demo-row">
+          <span class="rbadge stu">Student</span>
+          <span>arjun@student.edu</span>
+          <span>student123</span>
+          <button class="btn btn-outline btn-xs" onclick="fill('arjun@student.edu','student123')">Use</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="js/utils.js"></script>
+<script>
+  if (Auth.isLoggedIn()) Auth.byRole(Auth.getUser()?.role);
+
+  function togglePw() {
+    const i = document.getElementById('password');
+    const e = document.getElementById('eye-ico');
+    i.type = i.type === 'password' ? 'text' : 'password';
+    e.className = i.type === 'text' ? 'fas fa-eye-slash' : 'fas fa-eye';
+  }
+  function fill(email, pwd) {
+    document.getElementById('email').value = email;
+    document.getElementById('password').value = pwd;
+  }
+  function showAlert(msg, type) {
+    const el = document.getElementById('login-alert');
+    el.style.display = 'flex';
+    el.className = `alert alert-${type}`;
+    el.innerHTML = `<i class="fas fa-${type==='danger'?'exclamation-circle':'check-circle'}"></i>${msg}`;
+  }
+  async function doLogin() {
+    const email = document.getElementById('email').value.trim();
+    const pwd   = document.getElementById('password').value;
+    if (!email || !pwd) { showAlert('Email and password required.', 'danger'); return; }
+    const btn = document.getElementById('login-btn');
+    btn.disabled = true;
+    document.getElementById('btn-txt').textContent = 'Signing in…';
+    try {
+      const data = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password: pwd }),
+      }).then(r => r.json());
+      if (data.success) {
+        Auth.save(data.token, data.user);
+        showAlert('Login successful! Redirecting…', 'success');
+        setTimeout(() => Auth.byRole(data.user.role), 800);
+      } else {
+        showAlert(data.message || 'Invalid credentials.', 'danger');
+        btn.disabled = false;
+        document.getElementById('btn-txt').textContent = 'Sign In';
+      }
+    } catch {
+      showAlert('Server error. Please try again.', 'danger');
+      btn.disabled = false;
+      document.getElementById('btn-txt').textContent = 'Sign In';
+    }
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+</script>
+</body>
+</html>

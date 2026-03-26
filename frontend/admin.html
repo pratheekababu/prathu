@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard — ATD Platform</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+</head>
+<body>
+<div class="dash-wrap">
+  <aside class="sidebar">
+    <div class="sb-brand"><div class="bicon">🛡️</div><h4>ATD Platform</h4><p>Admin Control Panel</p></div>
+    <div class="sb-user"><div class="sb-uname" id="sb-name">—</div><span class="sb-role" id="sb-role">Admin</span></div>
+    <nav class="sb-nav">
+      <div class="sb-label">Overview</div>
+      <a href="#" class="active" onclick="show('overview',this)"><i class="fas fa-tachometer-alt"></i>Dashboard</a>
+      <div class="sb-label">Management</div>
+      <a href="#" onclick="show('students',this)"><i class="fas fa-user-graduate"></i>All Students</a>
+      <a href="#" onclick="show('faculty',this)"><i class="fas fa-chalkboard-teacher"></i>All Faculty</a>
+      <div class="sb-label">Audit</div>
+      <a href="#" onclick="show('requests',this)"><i class="fas fa-edit"></i>Edit Requests</a>
+      <a href="#" onclick="show('logs',this)"><i class="fas fa-shield-alt"></i>Tamper Logs</a>
+      <div class="sb-label">Communication</div>
+      <a href="#" onclick="show('ann',this)"><i class="fas fa-bullhorn"></i>Announcements</a>
+    </nav>
+    <div class="sb-foot"><button class="btn-logout" onclick="Auth.logout()"><i class="fas fa-sign-out-alt"></i>Sign Out</button></div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <h2 id="page-title">Dashboard Overview</h2>
+      <div class="topbar-r" id="topbar-act"></div>
+    </div>
+
+    <!-- Overview -->
+    <div id="sec-overview" class="pg">
+      <div id="ov-spin" class="spin-wrap"><div class="spinner"></div></div>
+      <div id="ov-cont" style="display:none;">
+        <div class="stats-row" style="margin-bottom:24px;">
+          <div class="stat-card"><div class="stat-ico ico-blue"><i class="fas fa-user-graduate"></i></div><div class="stat-info"><h3 id="ov-s">0</h3><p>Students</p></div></div>
+          <div class="stat-card"><div class="stat-ico ico-green"><i class="fas fa-chalkboard-teacher"></i></div><div class="stat-info"><h3 id="ov-f">0</h3><p>Faculty</p></div></div>
+          <div class="stat-card"><div class="stat-ico ico-orange"><i class="fas fa-clock"></i></div><div class="stat-info"><h3 id="ov-p">0</h3><p>Pending Requests</p></div></div>
+          <div class="stat-card"><div class="stat-ico ico-red"><i class="fas fa-shield-alt"></i></div><div class="stat-info"><h3 id="ov-l">0</h3><p>Tamper Logs</p></div></div>
+          <div class="stat-card"><div class="stat-ico ico-navy"><i class="fas fa-bullhorn"></i></div><div class="stat-info"><h3 id="ov-a">0</h3><p>Announcements</p></div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h5><i class="fas fa-clock" style="color:var(--warning-dark);margin-right:8px;"></i>Pending Requests</h5></div>
+            <div id="ov-reqs"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h5><i class="fas fa-shield-alt" style="color:var(--accent);margin-right:8px;"></i>Recent Tamper Logs</h5></div>
+            <div id="ov-logs-preview"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Students -->
+    <div id="sec-students" class="pg" style="display:none;">
+      <div class="card">
+        <div class="card-head">
+          <h5><i class="fas fa-user-graduate" style="color:var(--accent);margin-right:8px;"></i>All Students</h5>
+          <input type="text" id="as-search" class="fc" placeholder="Search…" style="width:190px;" oninput="filterAS()"/>
+        </div>
+        <div id="as-spin" class="spin-wrap"><div class="spinner"></div></div>
+        <div class="tbl-wrap">
+          <table><thead><tr><th>Name</th><th>Register No.</th><th>Department</th><th>Email</th><th>Advisor</th><th>CGPA</th><th>Actions</th></tr></thead>
+          <tbody id="as-body"></tbody></table>
+        </div>
+        <div id="as-empty" class="empty" style="display:none;"><i class="fas fa-users"></i><p>No students found.</p></div>
+      </div>
+    </div>
+
+    <!-- Faculty -->
+    <div id="sec-faculty" class="pg" style="display:none;">
+      <div class="card">
+        <div class="card-head"><h5><i class="fas fa-chalkboard-teacher" style="color:var(--accent);margin-right:8px;"></i>All Faculty</h5></div>
+        <div id="af-spin" class="spin-wrap"><div class="spinner"></div></div>
+        <div class="tbl-wrap">
+          <table><thead><tr><th>Name</th><th>Department</th><th>Email</th><th>Phone</th><th>Actions</th></tr></thead>
+          <tbody id="af-body"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Requests -->
+    <div id="sec-requests" class="pg" style="display:none;">
+      <div class="stabs">
+        <button class="stab active" onclick="switchTab('pending',this)">Pending</button>
+        <button class="stab" onclick="switchTab('resolved',this)">Resolved</button>
+      </div>
+      <div class="card">
+        <div id="rq-spin" class="spin-wrap"><div class="spinner"></div></div>
+        <div class="tbl-wrap">
+          <table><thead><tr><th>Faculty</th><th>Student</th><th>Register No.</th><th>Field</th><th>Old Value</th><th>New Value</th><th>Submitted</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="rq-body"></tbody></table>
+        </div>
+        <div id="rq-empty" class="empty" style="display:none;"><i class="fas fa-edit"></i><p>No requests found.</p></div>
+      </div>
+    </div>
+
+    <!-- Tamper Logs -->
+    <div id="sec-logs" class="pg" style="display:none;">
+      <div class="card">
+        <div class="card-head"><h5><i class="fas fa-shield-alt" style="color:var(--accent);margin-right:8px;"></i>Tamper Detection Audit Log</h5></div>
+        <div id="lg-spin" class="spin-wrap"><div class="spinner"></div></div>
+        <div class="tbl-wrap">
+          <table><thead><tr><th>#</th><th>Faculty</th><th>Student</th><th>Register No.</th><th>Field</th><th>Old Value</th><th>New Value</th><th>Date & Time</th><th>Approved By</th></tr></thead>
+          <tbody id="lg-body"></tbody></table>
+        </div>
+        <div id="lg-empty" class="empty" style="display:none;"><i class="fas fa-shield-alt"></i><p>No tamper logs yet.</p></div>
+      </div>
+    </div>
+
+    <!-- Announcements -->
+    <div id="sec-ann" class="pg" style="display:none;">
+      <div id="an-spin" class="spin-wrap"><div class="spinner"></div></div>
+      <div id="an-cont" style="display:none;">
+        <div id="an-list"></div>
+        <div id="an-empty" class="empty" style="display:none;"><i class="fas fa-bullhorn"></i><p>No announcements.</p></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Edit Student Modal -->
+<div class="modal-ov" id="es-modal">
+  <div class="modal-box" style="max-width:560px;">
+    <div class="modal-head"><h5><i class="fas fa-edit" style="color:var(--accent);margin-right:8px;"></i>Edit Student</h5><button class="modal-close" onclick="Modal.close('es-modal')">×</button></div>
+    <input type="hidden" id="es-id"/>
+    <div class="fc-grid2" style="margin-bottom:14px;">
+      <div><label class="fl">Name</label><input id="es-name" class="fc"/></div>
+      <div><label class="fl">Register No.</label><input id="es-reg" class="fc"/></div>
+      <div><label class="fl">Department</label><input id="es-dept" class="fc"/></div>
+      <div><label class="fl">Email</label><input id="es-email" class="fc"/></div>
+      <div><label class="fl">Phone</label><input id="es-phone" class="fc"/></div>
+      <div><label class="fl">CGPA</label><input id="es-cgpa" class="fc" type="number" step="0.01"/></div>
+      <div><label class="fl">Year</label><input id="es-year" class="fc" type="number"/></div>
+      <div><label class="fl">Section</label><input id="es-sec" class="fc"/></div>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-primary" onclick="saveStu()"><i class="fas fa-save"></i>Save</button>
+      <button class="btn btn-outline" onclick="Modal.close('es-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Faculty Modal -->
+<div class="modal-ov" id="ef-modal">
+  <div class="modal-box">
+    <div class="modal-head"><h5><i class="fas fa-edit" style="color:var(--accent);margin-right:8px;"></i>Edit Faculty</h5><button class="modal-close" onclick="Modal.close('ef-modal')">×</button></div>
+    <input type="hidden" id="ef-id"/>
+    <div style="display:grid;gap:13px;margin-bottom:16px;">
+      <div><label class="fl">Name</label><input id="ef-name" class="fc"/></div>
+      <div><label class="fl">Department</label><input id="ef-dept" class="fc"/></div>
+      <div><label class="fl">Email</label><input id="ef-email" class="fc"/></div>
+      <div><label class="fl">Phone</label><input id="ef-phone" class="fc"/></div>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-primary" onclick="saveFac()"><i class="fas fa-save"></i>Save</button>
+      <button class="btn btn-outline" onclick="Modal.close('ef-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Review Request Modal -->
+<div class="modal-ov" id="rev-modal">
+  <div class="modal-box">
+    <div class="modal-head"><h5 id="rev-title">Review Request</h5><button class="modal-close" onclick="Modal.close('rev-modal')">×</button></div>
+    <div id="rev-info" style="background:#f3f8fc;border-radius:8px;padding:14px;font-size:13px;line-height:1.9;margin-bottom:14px;"></div>
+    <div class="mb20"><label class="fl">Admin Note (optional)</label><textarea id="rev-note" class="fc" rows="3" placeholder="Add a note…"></textarea></div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-success" onclick="doRequest('approve')"><i class="fas fa-check"></i>Approve</button>
+      <button class="btn btn-danger"  onclick="doRequest('reject')"><i class="fas fa-times"></i>Reject</button>
+      <button class="btn btn-outline" onclick="Modal.close('rev-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Create Announcement Modal -->
+<div class="modal-ov" id="ca-modal">
+  <div class="modal-box">
+    <div class="modal-head"><h5><i class="fas fa-bullhorn" style="color:var(--accent);margin-right:8px;"></i>Create Announcement</h5><button class="modal-close" onclick="Modal.close('ca-modal')">×</button></div>
+    <div class="mb14"><label class="fl">Title</label><input id="ca-title" class="fc" placeholder="Title…"/></div>
+    <div class="mb20"><label class="fl">Message</label><textarea id="ca-msg" class="fc" rows="5" placeholder="Message…"></textarea></div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-primary" onclick="postAnn()"><i class="fas fa-paper-plane"></i>Post</button>
+      <button class="btn btn-outline" onclick="Modal.close('ca-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/utils.js"></script>
+<script>
+if (!Auth.requireAuth('admin')) {}
+fillSidebarUser();
+
+let allStu = [], allFac = [], allReqs = [], rqFilter = 'pending', curReqId = null;
+
+/* ── Overview ── */
+async function loadOverview() {
+  const [sd, fd, rd, ld, ad] = await Promise.all([
+    API.get('/students'), API.get('/faculty'),
+    API.get('/edit-requests'), API.get('/edit-logs'), API.get('/announcements'),
+  ]);
+  document.getElementById('ov-spin').style.display = 'none';
+  document.getElementById('ov-cont').style.display = 'block';
+  if (sd.success) document.getElementById('ov-s').textContent = sd.students.length;
+  if (fd.success) document.getElementById('ov-f').textContent = fd.faculty.length;
+  if (rd.success) { allReqs = rd.requests; document.getElementById('ov-p').textContent = rd.requests.filter(r=>r.status==='pending').length; }
+  if (ld.success) document.getElementById('ov-l').textContent = ld.logs.length;
+  if (ad.success) document.getElementById('ov-a').textContent = ad.announcements.length;
+
+  if (rd.success) {
+    const pend = rd.requests.filter(r=>r.status==='pending').slice(0,5);
+    document.getElementById('ov-reqs').innerHTML = pend.length
+      ? pend.map(r=>`<div style="padding:11px 16px;border-bottom:1px solid #f0f6fc;font-size:13px;">
+          <div style="font-weight:700;">${r.studentId?.name||'—'}</div>
+          <div style="color:var(--muted);">${r.facultyId?.name||'—'} → <code>${r.changedField}</code></div>
+          <div style="margin-top:3px;"><span style="color:var(--accent);">"${r.oldValue||'—'}"</span> → <span style="color:var(--success);font-weight:700;">"${r.newValue}"</span></div>
+        </div>`).join('')
+      : '<div class="empty"><p>No pending requests.</p></div>';
+  }
+  if (ld.success) {
+    const logs = ld.logs.slice(0,5);
+    document.getElementById('ov-logs-preview').innerHTML = logs.length
+      ? logs.map(l=>`<div style="padding:11px 16px;border-bottom:1px solid #f0f6fc;font-size:13px;">
+          <div style="font-weight:700;">${l.studentName}</div>
+          <div style="color:var(--muted);">${l.facultyName} changed <code>${l.fieldChanged}</code></div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">${fmtDate(l.editedTime)}</div>
+        </div>`).join('')
+      : '<div class="empty"><p>No logs yet.</p></div>';
+  }
+}
+
+/* ── Students ── */
+async function loadStudents() {
+  document.getElementById('as-spin').style.display = 'flex';
+  document.getElementById('as-empty').style.display = 'none';
+  const data = await API.get('/students');
+  document.getElementById('as-spin').style.display = 'none';
+  if (!data.success) { Toast.error('Failed.'); return; }
+  allStu = data.students;
+  renderStu(allStu);
+}
+function renderStu(list) {
+  if (!list.length) { document.getElementById('as-empty').style.display = 'block'; return; }
+  document.getElementById('as-body').innerHTML = list.map(s => `
+    <tr>
+      <td><strong>${s.name}</strong></td><td>${s.registerNumber}</td>
+      <td>${s.department}</td><td>${s.email}</td>
+      <td>${s.facultyAdvisor?.name||'—'}</td>
+      <td><strong>${s.cgpa??'—'}</strong></td>
+      <td><button class="btn btn-warn btn-xs" onclick="openES('${s._id}')"><i class="fas fa-edit"></i>Edit</button></td>
+    </tr>`).join('');
+}
+function filterAS() {
+  const q = document.getElementById('as-search').value.toLowerCase();
+  renderStu(allStu.filter(s=>s.name.toLowerCase().includes(q)||s.registerNumber.toLowerCase().includes(q)));
+}
+function openES(id) {
+  const s = allStu.find(x=>x._id===id); if (!s) return;
+  document.getElementById('es-id').value   = s._id;
+  document.getElementById('es-name').value = s.name;
+  document.getElementById('es-reg').value  = s.registerNumber;
+  document.getElementById('es-dept').value = s.department;
+  document.getElementById('es-email').value= s.email;
+  document.getElementById('es-phone').value= s.phone||'';
+  document.getElementById('es-cgpa').value = s.cgpa||'';
+  document.getElementById('es-year').value = s.year||'';
+  document.getElementById('es-sec').value  = s.section||'';
+  Modal.open('es-modal');
+}
+async function saveStu() {
+  const id = document.getElementById('es-id').value;
+  const payload = { name:document.getElementById('es-name').value, registerNumber:document.getElementById('es-reg').value,
+    department:document.getElementById('es-dept').value, email:document.getElementById('es-email').value,
+    phone:document.getElementById('es-phone').value, cgpa:document.getElementById('es-cgpa').value,
+    year:document.getElementById('es-year').value, section:document.getElementById('es-sec').value };
+  const data = await API.put(`/students/${id}`, payload);
+  if (data.success) { Toast.success('Student updated!'); Modal.close('es-modal'); loadStudents(); }
+  else Toast.error(data.message||'Failed.');
+}
+
+/* ── Faculty ── */
+async function loadFaculty() {
+  document.getElementById('af-spin').style.display = 'flex';
+  const data = await API.get('/faculty');
+  document.getElementById('af-spin').style.display = 'none';
+  if (!data.success) { Toast.error('Failed.'); return; }
+  allFac = data.faculty;
+  document.getElementById('af-body').innerHTML = data.faculty.map(f=>`
+    <tr>
+      <td><strong>${f.name}</strong></td><td>${f.department}</td>
+      <td>${f.email}</td><td>${f.phone||'—'}</td>
+      <td><button class="btn btn-warn btn-xs" onclick="openEF('${f._id}')"><i class="fas fa-edit"></i>Edit</button></td>
+    </tr>`).join('');
+}
+function openEF(id) {
+  const f = allFac.find(x=>x._id===id); if (!f) return;
+  document.getElementById('ef-id').value   = f._id;
+  document.getElementById('ef-name').value = f.name;
+  document.getElementById('ef-dept').value = f.department;
+  document.getElementById('ef-email').value= f.email;
+  document.getElementById('ef-phone').value= f.phone||'';
+  Modal.open('ef-modal');
+}
+async function saveFac() {
+  const id = document.getElementById('ef-id').value;
+  const data = await API.put(`/faculty/${id}`, {
+    name:document.getElementById('ef-name').value, department:document.getElementById('ef-dept').value,
+    email:document.getElementById('ef-email').value, phone:document.getElementById('ef-phone').value,
+  });
+  if (data.success) { Toast.success('Faculty updated!'); Modal.close('ef-modal'); loadFaculty(); }
+  else Toast.error(data.message||'Failed.');
+}
+
+/* ── Requests ── */
+async function loadRequests() {
+  document.getElementById('rq-spin').style.display = 'flex';
+  document.getElementById('rq-empty').style.display = 'none';
+  const data = await API.get('/edit-requests');
+  document.getElementById('rq-spin').style.display = 'none';
+  if (!data.success) { Toast.error('Failed.'); return; }
+  allReqs = data.requests;
+  renderReqs();
+}
+function renderReqs() {
+  const list = allReqs.filter(r => rqFilter==='pending' ? r.status==='pending' : r.status!=='pending');
+  if (!list.length) { document.getElementById('rq-empty').style.display='block'; document.getElementById('rq-body').innerHTML=''; return; }
+  document.getElementById('rq-empty').style.display = 'none';
+  document.getElementById('rq-body').innerHTML = list.map(r=>`
+    <tr>
+      <td>${r.facultyId?.name||'—'}</td>
+      <td><strong>${r.studentId?.name||'—'}</strong></td>
+      <td>${r.studentId?.registerNumber||'—'}</td>
+      <td><code>${r.changedField}</code></td>
+      <td style="color:var(--accent);">${r.oldValue||'—'}</td>
+      <td style="color:var(--success);font-weight:700;">${r.newValue}</td>
+      <td style="font-size:12px;">${fmtDate(r.editTime)}</td>
+      <td><span class="badge b-${r.status}">${r.status.charAt(0).toUpperCase()+r.status.slice(1)}</span></td>
+      <td>${r.status==='pending'?`<button class="btn btn-primary btn-xs" onclick="openRev('${r._id}')"><i class="fas fa-gavel"></i>Review</button>`:'—'}</td>
+    </tr>`).join('');
+}
+function switchTab(filter, el) {
+  rqFilter = filter;
+  document.querySelectorAll('.stab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderReqs();
+}
+function openRev(id) {
+  const r = allReqs.find(x=>x._id===id); if (!r) return;
+  curReqId = id;
+  document.getElementById('rev-title').textContent = `Review: ${r.studentId?.name||'Student'}'s Record`;
+  document.getElementById('rev-info').innerHTML = `
+    <div><strong>Faculty:</strong> ${r.facultyId?.name||'—'}</div>
+    <div><strong>Student:</strong> ${r.studentId?.name||'—'} (${r.studentId?.registerNumber||'—'})</div>
+    <div><strong>Field:</strong> <code>${r.changedField}</code></div>
+    <div><strong>Current Value:</strong> <span style="color:var(--accent);">${r.oldValue||'—'}</span></div>
+    <div><strong>Proposed Value:</strong> <span style="color:var(--success);font-weight:700;">${r.newValue}</span></div>`;
+  document.getElementById('rev-note').value = '';
+  Modal.open('rev-modal');
+}
+async function doRequest(action) {
+  const note = document.getElementById('rev-note').value;
+  const data  = await API.put(`/edit-requests/${curReqId}/${action}`, { adminNote: note });
+  if (data.success) { Toast.success(`Request ${action}d!`); Modal.close('rev-modal'); loadRequests(); loadOverview(); }
+  else Toast.error(data.message||`Failed to ${action}.`);
+}
+
+/* ── Logs ── */
+async function loadLogs() {
+  document.getElementById('lg-spin').style.display = 'flex';
+  const data = await API.get('/edit-logs');
+  document.getElementById('lg-spin').style.display = 'none';
+  if (!data.success) { Toast.error('Failed.'); return; }
+  const list = data.logs;
+  if (!list.length) { document.getElementById('lg-empty').style.display='block'; return; }
+  document.getElementById('lg-body').innerHTML = list.map((l,i)=>`
+    <tr>
+      <td style="color:var(--muted);font-size:12px;">${i+1}</td>
+      <td>${l.facultyName}</td><td><strong>${l.studentName}</strong></td>
+      <td>${l.studentRegister}</td><td><code>${l.fieldChanged}</code></td>
+      <td style="color:var(--accent);">${l.oldValue||'—'}</td>
+      <td style="color:var(--success);font-weight:700;">${l.newValue}</td>
+      <td style="font-size:12px;">${fmtDate(l.editedTime)}</td>
+      <td><span class="badge b-approved">${l.approvedByAdmin}</span></td>
+    </tr>`).join('');
+}
+
+/* ── Announcements ── */
+async function loadAnn() {
+  document.getElementById('an-spin').style.display = 'flex';
+  document.getElementById('an-cont').style.display = 'none';
+  const data = await API.get('/announcements');
+  document.getElementById('an-spin').style.display = 'none';
+  document.getElementById('an-cont').style.display = 'block';
+  if (!data.success) return;
+  const list = data.announcements;
+  if (!list.length) { document.getElementById('an-empty').style.display='block'; return; }
+  document.getElementById('an-list').innerHTML = list.map(a=>`
+    <div class="ann-card">
+      <h5><i class="fas fa-bullhorn" style="color:var(--accent);margin-right:8px;"></i>${a.title}</h5>
+      <p>${a.message}</p>
+      <div class="ann-meta">
+        <span><i class="fas fa-user"></i> ${a.creatorName} <span class="badge b-${a.creatorRole}">${a.creatorRole}</span></span>
+        <span><i class="fas fa-clock"></i> ${fmtDate(a.createdTime)}</span>
+      </div>
+      <div class="ann-actions">
+        <button class="btn btn-primary btn-sm" onclick="dlPDF('${a._id}')"><i class="fas fa-download"></i>Download PDF</button>
+        <button class="btn btn-danger btn-sm"  onclick="delAnn('${a._id}')"><i class="fas fa-trash"></i>Delete</button>
+      </div>
+    </div>`).join('');
+}
+async function delAnn(id) {
+  if (!confirm('Delete this announcement?')) return;
+  const data = await API.delete(`/announcements/${id}`);
+  if (data.success) { Toast.success('Deleted.'); loadAnn(); }
+  else Toast.error(data.message||'Failed.');
+}
+async function postAnn() {
+  const title   = document.getElementById('ca-title').value.trim();
+  const message = document.getElementById('ca-msg').value.trim();
+  if (!title||!message) { Toast.error('Title and message required.'); return; }
+  const data = await API.post('/announcements', { title, message });
+  if (data.success) { Toast.success('Posted!'); Modal.close('ca-modal'); loadAnn(); }
+  else Toast.error(data.message||'Failed.');
+}
+
+/* ── Section router ── */
+const loaders = { overview:loadOverview, students:loadStudents, faculty:loadFaculty, requests:loadRequests, logs:loadLogs, ann:loadAnn };
+const pgTitles = { overview:'Dashboard Overview', students:'All Students', faculty:'All Faculty', requests:'Edit Requests', logs:'Tamper Detection Logs', ann:'Announcements' };
+const secs = ['overview','students','faculty','requests','logs','ann'];
+
+function show(name, el) {
+  activateNav(el);
+  secs.forEach(s => { document.getElementById(`sec-${s}`).style.display = s===name?'block':'none'; });
+  document.getElementById('page-title').textContent = pgTitles[name]||name;
+  document.getElementById('topbar-act').innerHTML = name==='ann'
+    ? `<button class="btn btn-primary btn-sm" onclick="Modal.open('ca-modal')"><i class="fas fa-plus"></i>New Announcement</button>` : '';
+  if (loaders[name]) loaders[name]();
+}
+
+loadOverview();
+</script>
+</body>
+</html>
